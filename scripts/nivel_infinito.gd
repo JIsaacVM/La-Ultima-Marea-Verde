@@ -9,6 +9,14 @@ extends Nivel
 const LARGO_TRAMO := 128.0        # múltiplo de 1.6 (paso de malla_pista)
 const DISTANCIA_ADELANTE := 380.0 # cuánta pista existe por delante de la tortuga
 const DISTANCIA_ATRAS := 60.0     # se borra lo que quede más atrás de esto
+const METROS_DIFICULTAD_MAX := 3000.0  # a esta distancia la dificultad llega a su tope
+
+# Probabilidad de cada "hueco" de la pista al inicio y en la dificultad máxima.
+const P_MEDUSAS := Vector2(0.28, 0.13)        # línea de 3 medusas (baja: vidas más difíciles)
+const P_BOLSA := Vector2(0.38, 0.66)          # al menos una bolsa (sube)
+const P_BOLSA_DOBLE := Vector2(0.15, 0.45)    # de esas, cuántas tapan 2 carriles
+const PASO_OBSTACULOS := Vector2(10.0, 7.5)   # metros entre huecos (se acercan)
+const VELOCIDAD_MAX := 1.45                   # multiplicador de velocidad al tope
 
 var _tramos: Array[Node3D] = []
 var _z_siguiente := 14.0          # donde empieza el próximo tramo a generar
@@ -77,9 +85,13 @@ func _process(delta: float) -> void:
 	Juego.distancia_infinito = int(_distancia)
 	tortuga.hud.set_distancia(int(_distancia))
 
-	# La dificultad sube poco a poco con la distancia.
-	tortuga.velocidad_avance = _velocidad_base * minf(1.0 + _distancia / 2500.0, 1.6)
-	densidad_obstaculos = _densidad_base * minf(1.0 + _distancia / 1500.0, 2.0)
+	tortuga.velocidad_avance = _velocidad_base * lerpf(1.0, VELOCIDAD_MAX, _dificultad())
+
+
+## 0.0 al empezar → 1.0 a METROS_DIFICULTAD_MAX. Se usa la distancia del
+## obstáculo que se está generando (está unos 380 m por delante de la tortuga).
+func _dificultad(metros: float = _distancia) -> float:
+	return clampf(metros / METROS_DIFICULTAD_MAX, 0.0, 1.0)
 
 
 # ====================================================================== Tramos
@@ -180,37 +192,41 @@ func _poner_en(tramo: Node3D, escena: PackedScene, x: float, y: float, z: float)
 	return n
 
 
-## Misma lógica que Nivel._crear_obstaculos(), pero continua entre tramos.
+## Como Nivel._crear_obstaculos(), pero continuo entre tramos y con dificultad
+## progresiva: las bolsas aumentan, las medusas disminuyen y los huecos se acercan.
+## Nunca se tapan los 3 carriles a la vez.
 func _obstaculos_tramo(tramo: Node3D, z_fin: float) -> void:
 	var carriles := [-2.0, 0.0, 2.0]
 	while _z_obstaculo > z_fin + 8.0:
 		var z := _z_obstaculo
 		var k := _k_obstaculo
+		var d := _dificultad(-z)
+		var p_medusas := lerpf(P_MEDUSAS.x, P_MEDUSAS.y, d)
+		var p_bolsa := lerpf(P_BOLSA.x, P_BOLSA.y, d) * _densidad_base
 		var r := _rng.randf()
 		var c: float = carriles[_rng.randi() % 3]
-		if r < 0.34 * densidad_obstaculos + 0.1:
+		if r < p_medusas:
 			var arco := _rng.randf() < 0.45
 			for j in 3:
 				var y := 1.0
 				if arco:
 					y = 1.0 + 1.0 * (1.0 - absf(j - 1.0))
-				_poner_en(tramo, T_MEDUSA, c, y + 0.2, z - j * 3.5)
-		elif r < 0.72:
+				_poner_en(tramo, T_MEDUSA, c, y + 0.2, z - j * 2.4)
+		elif r < p_medusas + p_bolsa:
 			_poner_en(tramo, T_BOLSA, c, 0.55, z)
-			if _rng.randf() < 0.3 * densidad_obstaculos:
-				var c2: float = carriles[(carriles.find(c) + 1) % 3]
-				_poner_en(tramo, T_BOLSA, c2, 0.55, z - 2.0)
+			if _rng.randf() < lerpf(P_BOLSA_DOBLE.x, P_BOLSA_DOBLE.y, d):
+				var c2: float = carriles[(carriles.find(c) + (1 if _rng.randf() < 0.5 else 2)) % 3]
+				_poner_en(tramo, T_BOLSA, c2, 0.55, z)
 		if k % 4 == 2:
 			var cs: float = carriles[_rng.randi() % 3]
 			if usa_temperatura:
-				_poner_en(tramo, T_GUSANO, cs, 0.75, z - 5.0)
+				_poner_en(tramo, T_GUSANO, cs, 0.75, z - 4.0)
 			if usa_hidratacion:
-				_poner_en(tramo, T_PEZ, cs, 0.9, z - 5.0)
-		if hay_tiburones and k % 5 == 3:
-			var t := _poner_en(tramo, T_TIBURON, 0.0, 0.7, z - 4.0)
+				_poner_en(tramo, T_PEZ, cs, 0.9, z - 4.0)
+		if hay_tiburones and k % (5 - int(d * 2.0)) == 0:  # cada 5 huecos → cada 3
+			var t := _poner_en(tramo, T_TIBURON, 0.0, 0.7, z - 3.5)
 			t.set("x_min", -ancho_pista * 0.5 + 0.9)
 			t.set("x_max", ancho_pista * 0.5 - 0.9)
 			t.position.x = _rng.randf_range(-2.0, 2.0)
-		# los obstáculos se acercan entre sí conforme avanzas
-		_z_obstaculo -= maxf(10.0 - _distancia / 400.0, 6.0)
+		_z_obstaculo -= lerpf(PASO_OBSTACULOS.x, PASO_OBSTACULOS.y, d)
 		_k_obstaculo += 1
