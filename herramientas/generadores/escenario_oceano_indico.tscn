@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/nivel.gd" id="1_nivel"]
+
+[node name="EscenarioOceanoIndico" type="Node3D"]
+script = ExtResource("1_nivel")
+indice_nivel = 2
+nombre_oceano = "Océano Índico"
+tema = "indico"
+semilla = 3
+velocidad_avance = 14.0
+usa_temperatura = false
+usa_hidratacion = true
+hay_tiburones = false
+rey = "boba"
+nombre_rey = "Emperador Índico (Tortuga Boba)"
+dialogo_rey = "Tu resistencia ante la sed demuestra tu determinación. Aquí tienes la tercera pieza."
+color_gema = Color(1, 0.8, 0.3, 1)

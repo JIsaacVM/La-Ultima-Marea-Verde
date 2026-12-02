@@ -1,0 +1,38 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot-specific ignores
+*.translation
+
+# Imported textures and samples using the older Godot 3.x path (por si acaso)
+.import/
+
+# Mono / C# builds (si usas C# en algún momento)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Exports & Builds (para no subir .apk, .exe ni .zip pesados a Git)
+builds/
+export/
+exports/
+*.apk
+*.aab
+*.exe
+*.pck
+*.zip
+*.dmg
+*.ipa
+
+# Android / Keystores (NUNCA subas tus llaves de firma a un repositorio público)
+*.keystore
+*.jks
+
+# System & IDE files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

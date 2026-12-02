@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://drsi4pjle5qc8"]
+
+[ext_resource type="Script" uid="uid://db4a07ugq6xpa" path="res://bolsa_plastico.gd" id="1"]
+
+[sub_resource type="SphereShape3D" id="forma"]
+radius = 0.55
+
+[node name="BolsaPlastico" type="Area3D" unique_id=1030072702]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1943314019]
+shape = SubResource("forma")

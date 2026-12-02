@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tortuga.gd" id="1_tortuga"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="2_hud"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_cuerpo"]
+radius = 0.48
+
+[node name="Tortuga" type="CharacterBody3D"]
+collision_layer = 2
+script = ExtResource("1_tortuga")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_cuerpo")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9744, 0.225, 0, -0.225, 0.9744, 0, 2.2, 4.2)
+fov = 72.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("2_hud")

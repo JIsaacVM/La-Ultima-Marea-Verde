@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu_principal.gd" id="1_menu"]
+
+[node name="MenuPrincipal" type="Node3D"]
+script = ExtResource("1_menu")
+nombre_oceano = "Menú"
+longitud = 150.0
+semilla = 7

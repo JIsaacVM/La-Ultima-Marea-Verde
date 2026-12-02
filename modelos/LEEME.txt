@@ -1,0 +1,18 @@
+CÓMO USAR TUS MODELOS DE SKETCHFAB / POLY PIZZA
+================================================
+El juego ya trae todos los modelos hechos por código (low-poly). Si quieres
+usar los tuyos:
+
+1) Poly Pizza (https://poly.pizza/m/fklSEvGm1Q8): botón "Download" -> GLB.
+   Sketchfab (tortuga verde): inicia sesión (gratis) -> "Download 3D Model"
+   -> formato "glTF" / "GLB".
+2) Renombra el archivo y cópialo a ESTA carpeta (res://modelos/):
+	  tortuga_verde.glb   (protagonista)
+	  tortuga_carey.glb   tortuga_laud.glb   tortuga_boba.glb   tortuga_kemp.glb
+	  medusa.glb  bolsa.glb  pez.glb  gusano_fuego.glb  tiburon.glb  foca.glb
+3) Abre Godot (se importa solo) y pulsa F5.
+4) Si sale muy grande/chico o mirando hacia atrás, abre scripts/fabrica_modelos.gd
+   y cambia "tam" (tamaño en metros) o "rot_y" (180 = girarlo) en AJUSTES_GLB.
+
+IMPORTANTE: revisa la licencia de cada modelo (casi siempre CC-BY) y pon el
+crédito del autor en tu documento / en el juego.

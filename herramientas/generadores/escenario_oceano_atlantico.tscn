@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/nivel.gd" id="1_nivel"]
+
+[node name="EscenarioOceanoAtlantico" type="Node3D"]
+script = ExtResource("1_nivel")
+indice_nivel = 3
+nombre_oceano = "Océano Atlántico"
+tema = "atlantico"
+semilla = 4
+velocidad_avance = 14.0
+usa_temperatura = false
+usa_hidratacion = false
+hay_tiburones = true
+rey = "kemp"
+nombre_rey = "Monarca Atlántico (Tortuga de Kemp)"
+dialogo_rey = "Esquivaste las redes y los tiburones. Toma la última pieza y reúne el poder ancestral."
+color_gema = Color(0.8, 0.5, 1, 1)
